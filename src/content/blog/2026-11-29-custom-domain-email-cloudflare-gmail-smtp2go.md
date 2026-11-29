@@ -60,17 +60,14 @@ Once your domain is active on Cloudflare, set up inbound mail forwarding before 
 
 DMARC passes when either SPF or DKIM passes and the authenticated domain aligns with the domain in the visible `From` address. Your `_dmarc` record tells receiving servers how you want them to handle messages that fail this check. [DMARC specification](https://datatracker.ietf.org/doc/html/rfc9989)
 
-1. In Cloudflare, open **Email → DMARC Management** for `yourdomain.com` and click **Enable DMARC Management** to use Cloudflare's reporting address. If there's already a DMARC record, Cloudflare can append its address to the existing `rua` tag. [Cloudflare's DMARC Management guide](https://developers.cloudflare.com/dmarc-management/enable/)
-2. For a new setup, start with a monitoring policy while you test. If you are managing DNS manually, add a single `TXT` record named `_dmarc` with the value below. For aggregate reports, add a `rua` tag with your reporting address or keep the one Cloudflare supplied.
+1. In Cloudflare, open **Email → DMARC Management** for `yourdomain.com` and click **Enable DMARC Management**. If no `_dmarc` record exists yet, Cloudflare will prompt you to **Add** one automatically using a `p=none` monitoring policy and Cloudflare's `rua` reporting address; if one already exists, Cloudflare appends its address to your existing `rua` tag. [Cloudflare's DMARC Management guide](https://developers.cloudflare.com/dmarc-management/enable/)
+2. If you prefer to manage DNS manually without DMARC Management, add a single `TXT` record named `_dmarc` under **DNS → Records** starting with a monitoring policy while you test (optionally adding a `rua` tag for aggregate reports).
 
    ```text
    v=DMARC1; p=none
    ```
 
 3. After testing in Step 6, check that every legitimate sender using your domain passes DMARC before tightening the policy. If you move to `p=quarantine` or `p=reject`, keep your reporting address. These policies request quarantine or rejection from receiving servers, which can apply their own local policy.
-
-> [!WARNING]
-> Publish only one SPF record per hostname. Keep the root SPF record Cloudflare uses for routing. SMTP2GO's SPF applies to its return-path subdomain, so its verified sender setup requires no change to the root SPF record. [SMTP2GO's verified sender documentation](https://support.smtp2go.com/hc/en-gb/articles/115004408567-Verified-Senders)
 
 ## Step 5: Configure Your Mail Client
 
@@ -82,16 +79,14 @@ Add Gmail as a manual IMAP account so you can pair it with SMTP2GO. This method 
 
 #### 1. Add Gmail via IMAP
 
-1. Open **Mail → Settings** (`⌘,`), select the **Accounts** tab, and click **+** at the bottom left. If Mail prompts for your address first, click **choose from a list**.
+1. Open **Mail → Settings** (`⌘,`), select the **Accounts** tab, and click **+** at the bottom left.
 2. Choose **Other Mail Account…** and click **Continue**.
 
    ![jxl hint](/2026-11-29/mail-app-0.jxl)
-   Apple Mail's account provider picker with **Other Mail Account…** selected.
 
 3. Enter your name, your Gmail address (`you@gmail.com`), and your Google app password, then click **Sign In**.
 
    ![jxl hint](/2026-11-29/mail-app-1.jxl)
-   The manual account form asks for your name, Gmail address and app password.
 
 4. If Mail asks for server details, select **IMAP** and enter `imap.gmail.com` for incoming mail (port `993` with TLS if prompted). Use your full Gmail address and app password. If an outgoing server is required to finish setup, enter `smtp.gmail.com` (port `587` with STARTTLS if prompted) and switch to SMTP2GO before sending from the alias. [Gmail server settings](https://developers.google.com/workspace/gmail/imap/imap-smtp#server_addresses_and_ports)
 
@@ -99,8 +94,8 @@ Add Gmail as a manual IMAP account so you can pair it with SMTP2GO. This method 
 
 1. Select your newly added account in the **Accounts** sidebar and open the **Account Information** tab.
 2. Click the **Email Address** dropdown menu and select **Edit Email Addresses…**.
-3. Click **+**, enter your display name and `hi@yourdomain.com`, and click **OK**. [Apple's alias guide](https://support.apple.com/en-asia/guide/mail/mlhlp1205/mac)
-4. To make the alias the default for new messages, go to **Mail → Settings → Composing → Send new messages from** and select `hi@yourdomain.com`. [Apple's composing settings guide](https://support.apple.com/en-al/guide/mail/cpmlprefcomp/mac)
+3. Click **+**, enter your display name and `<prefix>@yourdomain.com`, and click **OK**. [Apple's alias guide](https://support.apple.com/en-asia/guide/mail/mlhlp1205/mac)
+4. To make the alias the default for new messages, go to **Mail → Settings → Composing → Send new messages from** and select `<prefix>@yourdomain.com`. [Apple's composing settings guide](https://support.apple.com/en-al/guide/mail/cpmlprefcomp/mac)
 
 #### 3. Bind SMTP2GO Outgoing Server
 
@@ -113,14 +108,12 @@ Add Gmail as a manual IMAP account so you can pair it with SMTP2GO. This method 
    - **Password:** Your SMTP2GO SMTP password
    - **Host Name:** `mail.smtp2go.com` (or `mail-eu.smtp2go.com`)
    - **Automatically manage connection settings:** Unchecked
-   - **Port:** `587` (or `2525`) with **Use TLS/SSL** checked
+   - **Port:** `2525` with **Use TLS/SSL** checked
    - **Authentication:** `Password`
 
 4. Click **OK**, then select **SMTP2GO** in the outgoing **Account** dropdown. Click **Save** if prompted. [Apple's server settings guide](https://support.apple.com/en-ie/guide/mail/cpmlprefacctadv/mac)
 
    ![jxl hint](/2026-11-29/mail-app-2.jxl)
-   Apple Mail's **Server Settings** show Gmail for incoming IMAP and SMTP2GO
-   for outgoing mail, using the European endpoint and port `2525` with TLS.
 
 ### Thunderbird
 
@@ -130,26 +123,29 @@ If Gmail is already set up in Thunderbird over IMAP, continue to the next sectio
 
 #### 2. Add SMTP2GO as an Outgoing Server
 
-Open **☰ → Account Settings → Outgoing Server (SMTP)** at the bottom of the sidebar. Click **Add** and enter the following settings. [SMTP2GO's Thunderbird guide](https://www.smtp2go.com/setupguide/thunderbird/)
+Open **☰ → Account Settings → Outgoing Server** at the bottom of the sidebar. Click **Edit outgoing server…** and enter the following settings. [SMTP2GO's Thunderbird guide](https://www.smtp2go.com/setupguide/thunderbird/)
 
-- **Description** — `SMTP2GO`
-- **Server Name** — `mail.smtp2go.com` or `mail-eu.smtp2go.com` for the European endpoint
-- **Port** — `587` or `2525`
-- **Connection security** — **STARTTLS**
-- **Authentication method** — **Encrypted password**
-- **User Name** — The SMTP2GO username you created in Step 3
+- **Description**: `SMTP2GO`
+- **Server Name**: `mail.smtp2go.com` or `mail-eu.smtp2go.com` for the European endpoint
+- **Port**: `2525`
+- **Connection security**: **STARTTLS**
+- **Authentication method**: **Encrypted password**
+- **User Name**: The SMTP2GO username you created in Step 3
 
 Click **OK**. Thunderbird asks for the SMTP2GO password the first time you send through this server.
 
 #### 3. Assign SMTP2GO to Your Custom Address
 
 1. In **Account Settings**, select the Gmail account in the sidebar, then click **Manage Identities… → Add**.
-2. Enter your display name and set **Email Address** to `hi@yourdomain.com`. Under **Outgoing Server (SMTP)**, select **SMTP2GO** and click **OK**. This identity uses the Gmail inbox for incoming mail and SMTP2GO for outgoing mail. [Mozilla's guide to identities](https://support.mozilla.org/en-US/kb/using-identities)
-3. When writing or replying, select `hi@yourdomain.com` from the **From** menu. To make it the default identity for this account, select it in **Manage Identities…** and click **Set Default**.
+2. Enter your display name and set **Email Address** to `<prefix>@yourdomain.com`. On the right of **Outgoing Server:**, select **SMTP2GO** and click **OK**. This identity uses the Gmail inbox for incoming mail and SMTP2GO for outgoing mail. [Mozilla's guide to identities](https://support.mozilla.org/en-US/kb/using-identities)
+
+   ![jxl hint](/2026-11-29/thunderbird-0.jxl)
+
+3. When writing or replying, select `<prefix>@yourdomain.com` from the **From** menu. To make it the default identity for this account, select it in **Manage Identities…** and click **Set Default**.
 
 ## Step 6: Verify End-to-End Delivery
 
-Send a test message from `hi@yourdomain.com` to an external inbox. Open the message source in the receiving inbox and check its `Authentication-Results` for `spf=pass`, `dkim=pass` and `dmarc=pass`. Check that the DKIM signing domain matches your domain and that the SPF-authenticated envelope sender uses your SMTP2GO return-path subdomain. Reply from the external inbox and confirm the reply arrives in your mail client via Gmail.
+Send a test message from `<prefix>@yourdomain.com` to an external inbox. Open the message source in the receiving inbox and check its `Authentication-Results` for `spf=pass`, `dkim=pass` and `dmarc=pass`. Check that the DKIM signing domain matches your domain and that the SPF-authenticated envelope sender uses your SMTP2GO return-path subdomain. Reply from the external inbox and confirm the reply arrives in your mail client via Gmail.
 
 > [!IMPORTANT]
-> Check the **From** address on replies as well as new messages. When sending through SMTP2GO, use your verified custom address.
+> Check the **From** address on replies as well as new messages.

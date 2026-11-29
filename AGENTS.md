@@ -116,7 +116,7 @@ All generated or edited Markdown files (`*.md`) must strictly adhere to [markdow
 - **MD025**: Single top-level heading. In blog posts, frontmatter provides the `title`, so body content should begin with `##` (level 2).
 - **MD034**: No bare URLs — wrap them in `<https://...>` or `[label](https://...)`.
 - **MD040**: Fenced code blocks must always specify a language identifier (e.g. ```` ```bash ````, ```` ```ts ````, ```` ```text ````).
-- **MD045**: Images must always include descriptive alt text.
+- **MD045**: Images must always include descriptive alt text (except `.jxl` images, which must use `jxl hint`).
 
 ### Custom Markdown & Presentation Features
 
@@ -139,13 +139,13 @@ All generated or edited Markdown files (`*.md`) must strictly adhere to [markdow
    - End the bilingual block with a horizontal rule (`---`) if followed by shared content.
 
 2. **JPEG XL Image Hints (`remark-jxl-hint.mjs`)**:
-   - For `.jxl` images, use `jxl hint` as the exact alt text:
+   - Always use `jxl hint` as the exact alt text for every `.jxl` image:
 
      ```markdown
      ![jxl hint](/path/to/image.jxl)
      ```
 
-   - The Remark plugin converts this into a link with fallback advice pointing to the JPEG XL blog post.
+   - Place any visible caption on the line directly below the image instead of inside the alt text; the Remark plugin converts `![jxl hint](...)` into a fallback link pointing to the JPEG XL blog post and replaces the alt text automatically.
 
 3. **Automatic Image & Caption Centering (`src/styles/global.css`)**:
    - Images and text lines directly below an image in the same block are automatically centered via `.prose p:has(img)`.
