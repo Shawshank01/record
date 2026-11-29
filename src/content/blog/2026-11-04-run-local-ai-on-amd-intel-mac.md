@@ -56,7 +56,7 @@ Because Homebrew has dropped active support and prebuilt bottles for older Intel
 Open your Terminal and install the required build tools, Vulkan headers, and MoltenVK:
 
 ```bash
-sudo port install cmake git libomp vulkan-headers vulkan-loader MoltenVK glslang shaderc spirv-headers
+sudo port install cmake libomp vulkan-headers vulkan-loader MoltenVK glslang shaderc spirv-headers
 ```
 
 ### Verify the Installation

@@ -2,32 +2,39 @@
     class="mt-16 border-t border-white/5 bg-soft/60 py-10 text-sm text-gray-400"
 >
     <div
-        class="mx-auto flex max-w-6xl xl:max-w-7xl 2xl:max-w-360 flex-col gap-3 px-4 md:flex-row md:items-center md:justify-between md:px-8"
+        class="mx-auto flex max-w-6xl xl:max-w-7xl 2xl:max-w-360 flex-col gap-3 px-4 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-start md:px-8"
     >
-        <p>
-            2025
-            {
-                new Date().getFullYear() > 2025
-                    ? `-${new Date().getFullYear()}`
-                    : ""
-            }{" "}
-            · Crafted with Astro
+        <p class="flex items-center gap-2">
+            <button
+                type="button"
+                data-copy-rss
+                class="relative flex shrink-0 items-center text-gray-300 transition hover:text-accent"
+                aria-label="Copy RSS feed URL"
+                title="Copy RSS feed URL"
+            >
+                <svg class="h-4 w-4" viewBox="4 0 24 24" fill="currentColor">
+                    <path
+                        d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19.01 7.37 20 6.18 20 5 20 4 19.01 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44m0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93V10.1z"
+                    ></path>
+                </svg>
+                <span
+                    data-rss-tooltip
+                    class="pointer-events-none absolute bottom-full left-0 mb-2 hidden rounded border border-white/10 bg-soft px-2 py-0.5 text-xs text-gray-200 shadow-soft whitespace-nowrap"
+                >
+                    Copied!
+                </span>
+            </button>
+            <span>
+                2025
+                {
+                    new Date().getFullYear() > 2025
+                        ? `-${new Date().getFullYear()}`
+                        : ""
+                }{" "}
+                · Crafted with Astro
+            </span>
         </p>
-        <p>
-            <a
-                href={Astro.site}
-                class="text-gray-300 transition hover:text-accent"
-            >
-                Blog
-            </a>{" "}
-            by{" "}
-            <a
-                href="https://github.com/Shawshank01"
-                class="text-gray-300 transition hover:text-accent"
-            >
-                Michifumi
-            </a>{" "}
-            is marked{" "}
+        <p class="flex">
             <a
                 href="https://creativecommons.org/publicdomain/zero/1.0/"
                 class="inline-flex items-center gap-1 text-gray-300 transition hover:text-accent"
@@ -55,20 +62,42 @@
                 </svg>
             </a>
         </p>
-        <nav class="flex flex-wrap items-center gap-4 text-gray-300">
-            <a
-                href="https://keys.openpgp.org/vks/v1/by-fingerprint/C111875B7AD2296F29B48ED5D3C329D856555164"
-                class="flex items-center gap-2 transition hover:text-accent"
-                target="_blank"
-                rel="noopener"
-            >
-                <svg class="h-4 w-4" viewBox="0 0 219 373" fill="currentColor">
-                    <path
-                        d="M177 0H41.6L0 37.3l13.2 252.2 96.1 82.7 96.1-82.7 6-113.6h-43.1v-20.1c0-21.9-12-41-29.7-51.1 5.5-6.6 8.8-15.1 8.8-24.3 0-21-17.1-38.2-38.2-38.2S71.1 59.3 71.1 80.4c0 9.3 3.3 17.8 8.8 24.4-17.7 10.2-29.6 29.3-29.6 51.1v41.8h138.3l-4.2 81.5-64.3 55.3v-44.1c15.8-4.7 27.3-19.3 27.3-36.6 0-21-17.1-38.2-38.2-38.2s-38.2 17.1-38.2 38.2c0 17.3 11.6 31.9 27.3 36.6v43.9l-64.2-55.2-12-230.3 29.5-25.1h115.2l29.5 25.1-5.5 105.5h21.6l6.1-117L177 0z M109.3 63.9c9.1 0 16.5 7.4 16.5 16.5s-7.4 16.5-16.5 16.5-16.5-7.4-16.5-16.5 7.4-16.5 16.5-16.5z M146.6 175.9H72v-18c0-20.6 16.7-37.3 37.3-37.3s37.3 16.7 37.3 37.3v18z M92.8 253.8c0-9.1 7.4-16.5 16.5-16.5s16.5 7.4 16.5 16.5-7.4 16.5-16.5 16.5-16.5-7.4-16.5-16.5z"
-                    ></path>
-                </svg>
-                <span>OpenPGP</span>
-            </a>
+        <nav class="flex flex-wrap items-start gap-4 text-gray-300 md:justify-self-end md:pt-0.5">
+            <div class="relative px-1">
+                <a
+                    href="mailto:hi@michifumi.de"
+                    class="absolute top-0 left-2 z-10 flex transition hover:text-accent"
+                    aria-label="Email hi@michifumi.de"
+                    title="hi@michifumi.de"
+                >
+                    <svg
+                        class="h-4 w-4"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                        <path d="m3 6 9 7 9-7"></path>
+                    </svg>
+                </a>
+                <a
+                    href="https://keys.openpgp.org/vks/v1/by-fingerprint/A6A7AA63791BB7FD3E7FF950D6B01B6EBE58D8F3"
+                    class="flex flex-col items-end gap-1 transition hover:text-accent"
+                    target="_blank"
+                    rel="noopener"
+                >
+                    <svg class="mr-0.5 h-4 w-4" viewBox="0 0 219 373" fill="currentColor">
+                        <path
+                            d="M177 0H41.6L0 37.3l13.2 252.2 96.1 82.7 96.1-82.7 6-113.6h-43.1v-20.1c0-21.9-12-41-29.7-51.1 5.5-6.6 8.8-15.1 8.8-24.3 0-21-17.1-38.2-38.2-38.2S71.1 59.3 71.1 80.4c0 9.3 3.3 17.8 8.8 24.4-17.7 10.2-29.6 29.3-29.6 51.1v41.8h138.3l-4.2 81.5-64.3 55.3v-44.1c15.8-4.7 27.3-19.3 27.3-36.6 0-21-17.1-38.2-38.2-38.2s-38.2 17.1-38.2 38.2c0 17.3 11.6 31.9 27.3 36.6v43.9l-64.2-55.2-12-230.3 29.5-25.1h115.2l29.5 25.1-5.5 105.5h21.6l6.1-117L177 0z M109.3 63.9c9.1 0 16.5 7.4 16.5 16.5s-7.4 16.5-16.5 16.5-16.5-7.4-16.5-16.5 7.4-16.5 16.5-16.5z M146.6 175.9H72v-18c0-20.6 16.7-37.3 37.3-37.3s37.3 16.7 37.3 37.3v18z M92.8 253.8c0-9.1 7.4-16.5 16.5-16.5s16.5 7.4 16.5 16.5-7.4 16.5-16.5 16.5-16.5-7.4-16.5-16.5z"
+                        ></path>
+                    </svg>
+                    <span>OpenPGP</span>
+                </a>
+            </div>
             <a
                 href="https://threema.id/FCWUM9KA"
                 class="flex items-center gap-2 transition hover:text-accent"
@@ -116,31 +145,12 @@
                 target="_blank"
                 rel="noopener"
             >
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+                <svg class="h-4 w-4" viewBox="-1.25 0 24 24" fill="currentColor">
                     <path
                         d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
                     ></path>
                 </svg>
             </a>
-            <button
-                type="button"
-                data-copy-rss
-                class="relative flex items-center transition hover:text-accent"
-                aria-label="Copy RSS feed URL"
-                title="Copy RSS feed URL"
-            >
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
-                    <path
-                        d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19.01 7.37 20 6.18 20 5 20 4 19.01 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44m0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93V10.1z"
-                    ></path>
-                </svg>
-                <span
-                    data-rss-tooltip
-                    class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden rounded border border-white/10 bg-soft px-2 py-0.5 text-xs text-gray-200 shadow-soft whitespace-nowrap"
-                >
-                    Copied!
-                </span>
-            </button>
         </nav>
     </div>
 </footer>

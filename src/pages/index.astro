@@ -26,6 +26,8 @@ const sidebarTags = Array.from(tagAccumulator.entries())
     .map(([normalized, { label, count }]) => ({ normalized, label, count }));
 
 const totalPosts = posts.length;
+const pageButtonClass =
+    "rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-gray-200 transition enabled:hover:border-accent/60 enabled:hover:text-accent disabled:opacity-40";
 
 const searchPayload = posts.map((post) => ({
     id: post.id,
@@ -46,7 +48,11 @@ const searchPayload = posts.map((post) => ({
     <TagSidebar tags={sidebarTags} allCount={totalPosts} />
     <section class="flex-1">
         <div class="mb-6">
-            <h1 class="text-sm uppercase tracking-[0.35em] text-gray-500">
+            <h1
+                id="latest-posts"
+                tabindex="-1"
+                class="scroll-mt-[calc(var(--header-offset,8rem)+1.5rem)] text-sm uppercase tracking-[0.35em] text-gray-500"
+            >
                 Latest posts
             </h1>
         </div>
@@ -58,5 +64,32 @@ const searchPayload = posts.map((post) => ({
         <p id="no-results" class="mt-8 hidden text-sm text-gray-400">
             No posts found. Try a different keyword or tag.
         </p>
+        <nav
+            id="post-pagination"
+            aria-label="Post pages"
+            class="mt-8 flex flex-wrap items-center justify-center gap-4"
+            hidden
+        >
+            <button
+                type="button"
+                data-page-previous
+                aria-controls="posts-grid"
+                class={pageButtonClass}
+                disabled
+            >
+                Previous
+            </button>
+            <span data-page-status role="status" class="text-sm text-gray-400"
+            ></span>
+            <button
+                type="button"
+                data-page-next
+                aria-controls="posts-grid"
+                class={pageButtonClass}
+                disabled
+            >
+                Next
+            </button>
+        </nav>
     </section>
 </BaseLayout>

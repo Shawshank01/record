@@ -14,6 +14,8 @@ interface PostItem {
   tags?: string[];
 }
 
+const POSTS_PER_PAGE = 10;
+
 const normalise = (text = ""): string => text.toString().toLowerCase();
 
 const getPayload = (): PostItem[] => {
@@ -36,21 +38,19 @@ const getPayload = (): PostItem[] => {
 const searchDocuments = (
   payload: PostItem[],
   query: string,
-): { id: string }[] | undefined => {
+): PostItem[] | undefined => {
   const needle = normalise(query);
   if (!needle) return undefined;
 
-  return payload
-    .filter((item) => {
-      const tags = Array.isArray(item.tags) ? item.tags : [];
-      const tagMatches = tags.some((tag) => normalise(tag).includes(needle));
-      return (
-        [item.title, item.description, item.body].some((field) =>
-          normalise(field ?? "").includes(needle),
-        ) || tagMatches
-      );
-    })
-    .map((item) => ({ id: item.id }));
+  return payload.filter((item) => {
+    const tags = Array.isArray(item.tags) ? item.tags : [];
+    const tagMatches = tags.some((tag) => normalise(tag).includes(needle));
+    return (
+      [item.title, item.description, item.body].some((field) =>
+        normalise(field ?? "").includes(needle),
+      ) || tagMatches
+    );
+  });
 };
 
 const initTagMenus = (): void => {
@@ -95,7 +95,7 @@ const initSearchRedirect = (searchInput: HTMLInputElement): void => {
 
 const initSearchFull = (
   searchInput: HTMLInputElement,
-  postCards: HTMLElement[],
+  postsGrid: HTMLElement,
 ): void => {
   // Read and consume query param
   const initialQuery = new URLSearchParams(window.location.search).get("q");
@@ -109,6 +109,16 @@ const initSearchFull = (
   );
   const indicator = document.getElementById("active-tag-indicator");
   const emptyState = document.getElementById("no-results");
+  const heading = document.getElementById("latest-posts");
+  const pagination = document.getElementById("post-pagination");
+  const previousPage = pagination?.querySelector<HTMLButtonElement>(
+    "[data-page-previous]",
+  );
+  const nextPage = pagination?.querySelector<HTMLButtonElement>("[data-page-next]");
+  const pageStatus = pagination?.querySelector<HTMLElement>("[data-page-status]");
+  const postCards = Array.from(
+    postsGrid.querySelectorAll<HTMLElement>(".post-card"),
+  );
 
   // Build label lookup from tag buttons
   const labelLookup = new Map<string, string>();
@@ -119,10 +129,6 @@ const initSearchFull = (
   labelLookup.set("all", "All");
 
   const payload = getPayload();
-  if (payload.length === 0) {
-    searchInput.dataset.searchBound = "true";
-    return;
-  }
 
   // Pre-parse card tags once instead of on every filter pass
   const cardTagsCache = new Map<HTMLElement, string[]>();
@@ -136,6 +142,8 @@ const initSearchFull = (
   });
 
   const selectedTags = new Set<string>();
+  let currentPage = 1;
+  let matchingCards = postCards;
 
   const passesTag = (card: HTMLElement): boolean => {
     if (selectedTags.size === 0) return true;
@@ -143,19 +151,30 @@ const initSearchFull = (
     return tags.some((t) => selectedTags.has(t));
   };
 
-  const render = (matches: { id: string }[] | undefined): void => {
-    const matchIds = new Set((matches ?? []).map((r) => r.id));
-    let visibleCount = 0;
-
+  const renderPage = (): void => {
+    const pageCount = Math.ceil(matchingCards.length / POSTS_PER_PAGE);
+    const firstIndex = (currentPage - 1) * POSTS_PER_PAGE;
+    const visibleCards = new Set(
+      matchingCards.slice(firstIndex, firstIndex + POSTS_PER_PAGE),
+    );
     postCards.forEach((card) => {
-      const shouldShow =
-        (!matches || matchIds.has(card.dataset.postId || "")) &&
-        passesTag(card);
-      card.classList.toggle("hidden", !shouldShow);
-      if (shouldShow) visibleCount += 1;
+      card.classList.toggle("hidden", !visibleCards.has(card));
     });
 
-    emptyState?.classList.toggle("hidden", visibleCount !== 0);
+    emptyState?.classList.toggle("hidden", matchingCards.length !== 0);
+    if (pagination) pagination.hidden = pageCount <= 1;
+    if (previousPage) previousPage.disabled = currentPage === 1;
+    if (nextPage) nextPage.disabled = currentPage >= pageCount;
+    if (pageStatus) {
+      pageStatus.textContent = pageCount > 1 ? `Page ${currentPage} of ${pageCount}` : "";
+    }
+  };
+
+  const goToPage = (page: number): void => {
+    currentPage = page;
+    renderPage();
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: "start" });
   };
 
   const updateIndicator = (): void => {
@@ -183,13 +202,21 @@ const initSearchFull = (
     });
   };
 
-  const performSearch = (): void => {
-    const value = searchInput.value.trim();
-    render(value ? searchDocuments(payload, value) : undefined);
+  const applyFilters = (): void => {
+    const matches = searchDocuments(payload, searchInput.value.trim());
+    const matchIds = matches && new Set(matches.map(({ id }) => id));
+    matchingCards = postCards.filter(
+      (card) =>
+        (!matchIds || matchIds.has(card.dataset.postId ?? "")) && passesTag(card),
+    );
+    currentPage = 1;
+    renderPage();
   };
 
   // Wire up events
-  searchInput.addEventListener("input", performSearch);
+  searchInput.addEventListener("input", applyFilters);
+  previousPage?.addEventListener("click", () => goToPage(currentPage - 1));
+  nextPage?.addEventListener("click", () => goToPage(currentPage + 1));
 
   tagButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -205,14 +232,14 @@ const initSearchFull = (
 
       setActiveTagButtons();
       updateIndicator();
-      performSearch();
+      applyFilters();
     });
   });
 
   // Initial render
   setActiveTagButtons();
   updateIndicator();
-  performSearch();
+  applyFilters();
 
   searchInput.dataset.searchBound = "true";
 };
@@ -223,14 +250,11 @@ const initSearch = (): void => {
   ) as HTMLInputElement | null;
   if (!searchInput || searchInput.dataset.searchBound === "true") return;
 
-  const postCards = Array.from(
-    document.querySelectorAll<HTMLElement>(".post-card"),
-  );
-
-  if (postCards.length === 0) {
-    initSearchRedirect(searchInput);
+  const postsGrid = document.getElementById("posts-grid");
+  if (postsGrid) {
+    initSearchFull(searchInput, postsGrid);
   } else {
-    initSearchFull(searchInput, postCards);
+    initSearchRedirect(searchInput);
   }
 };
 
