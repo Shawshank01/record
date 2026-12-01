@@ -6,8 +6,8 @@ image: "/cv/persona.jpeg"
 
 ## Contact
 
-📧 [lelouch@outlook.ie](mailto:lelouch@outlook.ie) | 📱 [087 693 0108](tel:+353876930108) | 📜 [Blog](https://michifumi.de) | 👨‍💼 [LinkedIn](https://www.linkedin.com/in/diwen-xiao-01a1172b0/)  
-🌐 Languages: **Chinese** (Native), **English** (Fluent), **Japanese** (Intermediate)  
+📧 [hi@michifumi.de](mailto:hi@michifumi.de) | 📱 [087 693 0108](tel:+353876930108) | 📜 [Blog](https://michifumi.de) | 👨‍💼 [LinkedIn](https://www.linkedin.com/in/diwen-xiao-01a1172b0/)  
+🌐 Languages: **English** (Fluent), **Chinese** (Native), **Japanese** (Intermediate)  
 🪪 **Stamp 1G Visa Holder** (Immediate Full-Time Right to Work in Ireland🇮🇪 &bull; On-site, Hybrid & Remote &bull; Open to Relocation Nationwide)
 
 ---
@@ -22,7 +22,7 @@ image: "/cv/persona.jpeg"
 | **Data Engineering & Databases** | Apache Kafka, Apache Spark, Oracle 26ai, PostgreSQL, MongoDB, YugabyteDB |
 | **DevOps & Cloud** | Linux, systemd, CI/CD, Git, GitHub Actions, Vercel, Azure, AWS, GCP |
 | **Containers & Orchestration** | Docker, Docker Compose, Docker Buildx, Kubernetes concepts |
-| **Networking & Security** | REST / JSON-RPC APIs, WebSockets, TLS, HTTP/2, OpenSSL |
+| **Networking & Security** | VPN / REST / JSON-RPC APIs, WebSockets, TLS, HTTP/2, OpenSSL |
 
 ---
 
@@ -89,6 +89,22 @@ Homepage Bottom
 ---
 
 ## Personal Projects
+
+[Polytone](https://github.com/Shawshank01/polytone): AI Input Polisher & Tone Rewriter
+
+- **In-page writing tools**: Built a lightweight JavaScript userscript that
+  translates drafts into 48 target languages, corrects grammar and rewrites
+  text with preset tones or custom personas. A floating Shadow DOM toolbar and
+  keyboard shortcuts let users polish drafts in place.
+- **Rich-text editor integration**: Supported standard web inputs and editors
+  built with Lexical, Draft.js and Quill. Checked for draft changes while API
+  requests were pending to protect new edits and added one-click undo.
+- **AI provider integration**: Connected Cohere, Google Gemini, Vertex AI and
+  OpenAI-compatible endpoints, including local Ollama models. Added connection
+  testing and used private userscript-manager storage for API keys where
+  available.
+
+---
 
 [Signal Media Bot](https://github.com/Shawshank01/signal-media-bot)
 
