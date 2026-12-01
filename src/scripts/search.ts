@@ -41,14 +41,16 @@ const searchDocuments = (
 ): PostItem[] | undefined => {
   const needle = normalise(query);
   if (!needle) return undefined;
+  const terms = needle.split(/\s+/);
 
   return payload.filter((item) => {
+    const title = normalise(item.title ?? "");
     const tags = Array.isArray(item.tags) ? item.tags : [];
-    const tagMatches = tags.some((tag) => normalise(tag).includes(needle));
     return (
-      [item.title, item.description, item.body].some((field) =>
+      terms.every((term) => title.includes(term)) ||
+      [item.description, item.body, ...tags].some((field) =>
         normalise(field ?? "").includes(needle),
-      ) || tagMatches
+      )
     );
   });
 };
