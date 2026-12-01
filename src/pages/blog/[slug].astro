@@ -17,7 +17,8 @@ const { Content, headings = [] } = await render(post);
 
 const tocHeadings = headings.filter(
     (h) =>
-        (h.depth === 2 || h.depth === 3) &&
+        h.depth >= 2 &&
+        h.depth <= 4 &&
         !["table of contents", "english", "中文"].includes(
             h.text.trim().toLowerCase(),
         ),

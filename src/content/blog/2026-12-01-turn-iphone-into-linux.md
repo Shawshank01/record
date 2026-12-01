@@ -98,7 +98,7 @@ Files retrieved with `sudo` are owned by `root`. To edit a received file as your
 sudo chown "$(id -un):$(id -gn)" -- "$HOME/Downloads/example.pdf"
 ```
 
-### Receive Files Without Sudo
+#### Receive Files Without Sudo
 
 Set your Debian account as the [Tailscale operator](https://tailscale.com/docs/reference/troubleshooting/linux/linux-operator-permission). This grants the account permission to manage the local Tailscale daemon. After this one-time setup, run `file get` as your regular user so the files belong to you.
 
@@ -107,7 +107,7 @@ sudo tailscale set --operator="$(id -un)"
 tailscale file get .
 ```
 
-### Save Incoming Files Automatically
+#### Save Incoming Files Automatically
 
 Once your account is the operator, add [`--loop`](https://tailscale.com/docs/reference/tailscale-cli#file) to keep the receiver running and save files to `~/Downloads` as they arrive.
 
@@ -117,3 +117,19 @@ tailscale file get --loop "$HOME/Downloads"
 ```
 
 Keep the command running in a Swipterm tab, or press Ctrl+C to stop it. On a Linux installation that runs systemd, you can configure the same command as a service running under your regular account.
+
+### Send Files from Debian to Computer
+
+Keep Tailscale running on both devices and sign in with the same account. In Swipterm or your SSH session, list the devices that can receive files. [Tailscale CLI reference](https://tailscale.com/docs/reference/tailscale-cli#file)
+
+```bash
+tailscale file cp --targets
+```
+
+Send a file using the computer’s device name or Tailscale IPv4 address from the list. Replace `./example.pdf` with the file’s path and `my-computer` with your destination. Keep the trailing colon.
+
+```bash
+tailscale file cp ./example.pdf my-computer:
+```
+
+On macOS and current Windows clients, open **Downloads** to find the file. On a Linux desktop, open a terminal there and retrieve it with `sudo tailscale file get .` from the directory where you want to save it.

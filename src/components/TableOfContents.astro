@@ -31,15 +31,21 @@ const { headings, variant = "sidebar", class: className = "" } = Astro.props;
             <nav class="max-h-[calc(100vh-var(--header-offset-active,8rem)-8rem)] overflow-y-auto pr-1">
                 <ul class="space-y-2 border-l border-white/10 pl-3">
                     {headings.map((h) => (
-                        <li class={h.depth === 3 ? "pl-3.5" : ""}>
+                        <li
+                            class:list={[
+                                h.depth === 3 && "pl-3.5",
+                                h.depth === 4 && "pl-7",
+                            ]}
+                        >
                             <a
                                 href={`#${h.slug}`}
                                 data-toc-link={h.slug}
                                 class:list={[
                                     "toc-link block py-0.5 transition-colors duration-150 leading-snug",
+                                    `toc-depth-${h.depth}`,
                                     h.depth === 2
-                                        ? "toc-depth-2 text-sm font-medium text-gray-300 hover:text-accent"
-                                        : "toc-depth-3 text-[13px] text-gray-400 hover:text-accent",
+                                        ? "text-sm font-medium text-gray-300 hover:text-accent"
+                                        : "text-[13px] text-gray-400 hover:text-accent",
                                 ]}
                             >
                                 {h.text}
@@ -97,9 +103,11 @@ const { headings, variant = "sidebar", class: className = "" } = Astro.props;
                 <ul class="space-y-2">
                     {headings.map((h) => (
                         <li
-                            class={
-                                h.depth === 3 ? "pl-4 text-[13px]" : "text-sm"
-                            }
+                            class:list={[
+                                h.depth === 2 ? "text-sm" : "text-[13px]",
+                                h.depth === 3 && "pl-4",
+                                h.depth === 4 && "pl-8",
+                            ]}
                         >
                             <a
                                 href={`#${h.slug}`}

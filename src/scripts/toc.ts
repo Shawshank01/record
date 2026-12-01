@@ -56,7 +56,7 @@ export function initToc() {
 
     // Query headings in natural document order directly from the article section
     const headingElements = document.querySelectorAll<HTMLElement>(
-        "article section h2[id], article section h3[id]",
+        "article section :is(h2, h3, h4)[id]",
     );
 
     headingElements.forEach((h) => {
