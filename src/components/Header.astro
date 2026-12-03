@@ -68,24 +68,25 @@ const initialSubtitle = options[0] ?? "";
         </div>
     </div>
 </header>
-<script is:inline>
-    const headerEl = document.querySelector("[data-site-header]");
+<script>
+    const headerEl = document.querySelector<HTMLElement>("[data-site-header]");
     const toggle = document.querySelector(".search-toggle");
-    const input = document.querySelector("#blog-search");
+    const input = document.querySelector<HTMLInputElement>("#blog-search");
     const subtitleEl = document.querySelector("[data-subtitle]");
 
     const collapse = () => {
-        input.classList.add("hidden");
+        input?.classList.add("hidden");
         toggle?.setAttribute("aria-expanded", "false");
     };
 
     const expand = () => {
-        input.classList.remove("hidden");
-        input.focus();
+        input?.classList.remove("hidden");
+        input?.focus();
         toggle?.setAttribute("aria-expanded", "true");
     };
 
     toggle?.addEventListener("click", () => {
+        if (!input) return;
         if (input.classList.contains("hidden")) {
             expand();
         } else {
@@ -93,7 +94,8 @@ const initialSubtitle = options[0] ?? "";
         }
     });
 
-    window?.addEventListener("resize", () => {
+    window.addEventListener("resize", () => {
+        if (!input) return;
         if (window.innerWidth >= 768) {
             input.classList.remove("hidden");
         } else if (
@@ -190,6 +192,20 @@ const initialSubtitle = options[0] ?? "";
     );
 
     handleScroll();
+
+    if (headerEl) {
+        const applyOffset = () => {
+            const height = headerEl.getBoundingClientRect().height;
+            document.documentElement.style.setProperty("--header-offset", `${height}px`);
+        };
+
+        applyOffset();
+        if (typeof ResizeObserver !== "undefined") {
+            new ResizeObserver(applyOffset).observe(headerEl);
+        }
+        document.fonts?.ready.then(applyOffset);
+        window.addEventListener("resize", applyOffset, { passive: true });
+    }
 
     if (subtitleEl instanceof HTMLElement) {
         try {

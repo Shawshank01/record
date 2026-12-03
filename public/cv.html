@@ -602,7 +602,7 @@
       <span class="tips" style="margin-left: 12px;">Safari / Chrome: Select <strong>Save as PDF</strong> &bull; Uncheck
         <strong>Headers and footers</strong> &bull; Check <strong>Background graphics</strong></span>
     </div>
-    <button class="btn-print" onclick="window.print()">
+    <button class="btn-print" data-cv-print>
       <svg style="width:14px;height:14px;fill:currentColor;" viewBox="0 0 24 24">
         <path
           d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z" />
@@ -1186,33 +1186,8 @@
 
   </div>
 
-  <script>
-    if (location.hostname === "michifumi.de" || location.hostname === "www.michifumi.de") {
-      const endpoint = "https://api.michifumi.de/v1/ping";
-      const payload = JSON.stringify({
-        path: window.location.pathname,
-        referrer: document.referrer || "",
-      });
-
-      try {
-        if (navigator.sendBeacon) {
-          const blob = new Blob([payload], { type: "text/plain" });
-          const ok = navigator.sendBeacon(endpoint, blob);
-          if (!ok) throw new Error("sendBeacon returned false");
-        } else {
-          throw new Error("sendBeacon not available");
-        }
-      } catch {
-        fetch(endpoint, {
-          method: "POST",
-          body: payload,
-          keepalive: true,
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain" },
-        }).catch((err) => console.warn("[analytics] fetch failed", err));
-      }
-    }
-  </script>
+  <script src="scripts/cv-print.js" defer></script>
+  <script src="scripts/analytics.js" defer></script>
 </body>
 
 </html>

@@ -1,4 +1,4 @@
-// Only track visits on the public production domain (prevents recording pn dev / localhost / LAN IPs)
+// Only track visits on the public production domain.
 if (location.hostname === "michifumi.de" || location.hostname === "www.michifumi.de") {
   const endpoint = "https://api.michifumi.de/v1/ping";
   const payload = JSON.stringify({

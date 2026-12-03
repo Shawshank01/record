@@ -73,7 +73,7 @@ const jsonLd = article
         <link rel="me" href="https://mastodon.social/@haruhayuku" />
         <meta
             http-equiv="Content-Security-Policy"
-            content="default-src 'self'; script-src 'self' 'unsafe-inline' https://giscus.app; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://mirrors.creativecommons.org https://raw.githubusercontent.com; connect-src 'self' https://api.michifumi.de; frame-src https://giscus.app; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;"
+            content="default-src 'self'; script-src 'self' https://giscus.app; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://mirrors.creativecommons.org https://raw.githubusercontent.com; connect-src 'self' https://api.michifumi.de; frame-src https://giscus.app; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;"
         />
 
         <link rel="canonical" href={canonicalURL} />
@@ -86,11 +86,11 @@ const jsonLd = article
         <meta property="og:image" content={socialImageURL} />
 
         <!-- Twitter -->
-        <meta property="twitter:card" content="summary_large_image" />
-        <meta property="twitter:url" content={Astro.url} />
-        <meta property="twitter:title" content={pageTitle} />
-        <meta property="twitter:description" content={description} />
-        <meta property="twitter:image" content={socialImageURL} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:url" content={Astro.url} />
+        <meta name="twitter:title" content={pageTitle} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={socialImageURL} />
 
         <title>{pageTitle}</title>
         {
@@ -169,42 +169,12 @@ const jsonLd = article
                 />
             )
         }
-        <script is:inline>
-            (function () {
-                var headerEl = document.querySelector("[data-site-header]");
-                var applyOffset = function () {
-                    if (!headerEl) return;
-                    var height = headerEl.getBoundingClientRect().height;
-                    document.documentElement.style.setProperty(
-                        "--header-offset",
-                        height + "px",
-                    );
-                };
-                if (headerEl) {
-                    applyOffset();
-                    if (typeof ResizeObserver !== "undefined") {
-                        var observer = new ResizeObserver(function () {
-                            applyOffset();
-                        });
-                        observer.observe(headerEl);
-                    }
-                    if (typeof document.fonts !== "undefined") {
-                        document.fonts.ready.then(function () {
-                            applyOffset();
-                        });
-                    }
-                }
-                window.addEventListener("resize", applyOffset, {
-                    passive: true,
-                });
-            })();
-        </script>
         <slot name="scripts" />
         <script src="../scripts/search.ts"></script>
         <script src="../scripts/external-links.ts"></script>
         <script src="../scripts/back-to-top.ts"></script>
         <script src="../scripts/code-copy.ts"></script>
-        <script src="../scripts/analytics.ts"></script>
+        <script is:inline src="/scripts/analytics.js" defer></script>
         <script src="../scripts/lightbox.ts"></script>
         <script src="../scripts/lang-switcher.ts"></script>
     </body>

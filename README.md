@@ -28,7 +28,7 @@ A personal blog built with [Astro](https://astro.build), [Tailwind CSS](https://
 
 - **Smooth in-page navigation**: Clicking anchor links or Table of Contents items smoothly glides to the target heading with automatic clearance beneath the sticky header. Respects `prefers-reduced-motion`.
 - **Image lightbox**: Click any image inside a blog post to view it full-screen in a lightbox overlay. Press `Escape` or click to dismiss.
-- **JPEG XL (JXL) image fallback**: A custom Remark plugin (`remark-jxl-hint.mjs`) automatically transforms images with `alt="jxl hint"` into helpful fallback links for browsers without native JXL support.
+- **JPEG XL (JXL) image fallback**: A custom Remark plugin (`remark-jxl-hint.ts`) automatically transforms images with `alt="jxl hint"` into helpful fallback links for browsers without native JXL support.
 - **Code block copy button**: Every `<pre>` code block gets a one-click copy button with visual feedback (copied ✓ / failed ✗).
 - **Customised code typography**: Code snippets and `<pre>` blocks are styled using a self-hosted [Google Sans Code](https://github.com/googlefonts/googlesans-code) variable font.
 - **External link handling**: Links to external domains automatically open in a new tab with `rel="noopener"`.
@@ -43,7 +43,7 @@ A personal blog built with [Astro](https://astro.build), [Tailwind CSS](https://
 - **Open Graph & Twitter cards**: Full social-media meta tags on every page.
 - **Canonical URLs**: Every page includes a `<link rel="canonical">` tag.
 - **Comprehensive favicons**: PNG, SVG, Apple Touch Icon, and `favicon.ico` for maximum compatibility across browsers and RSS clients.
-- **Automated SEO validation**: A pre-flight script (`scripts/check-title-length.mjs`) automatically audits blog titles (≤ 70 characters with site suffix) and descriptions (25–160 characters) during `pnpm dev` and `pnpm build`.
+- **Automated SEO validation**: A pre-flight script (`scripts/check-title-length.ts`) automatically audits blog titles (≤ 70 characters with site suffix) and descriptions (25–160 characters) during `pnpm dev` and `pnpm build`.
 
 ### Analytics & Infrastructure
 
@@ -58,7 +58,7 @@ A personal blog built with [Astro](https://astro.build), [Tailwind CSS](https://
 | Framework | [Astro 7](https://astro.build) (static-site generation) |
 | Styling | [Tailwind CSS 4](https://tailwindcss.com) via `@tailwindcss/vite` + `@tailwindcss/typography` |
 | Typography | 100% self-hosted [Inter](https://rsms.me/inter/) (body, subtitle), [Uncial Antiqua](https://github.com/google/fonts/tree/main/ofl/uncialantiqua) (title), and [Google Sans Code](https://github.com/googlefonts/googlesans-code) (code) |
-| Language | TypeScript, JavaScript, HTML, CSS |
+| Language | TypeScript, HTML, CSS |
 | Deployment | GitHub Pages via GitHub Actions |
 
 ## Using This Repository as a Template
@@ -77,7 +77,7 @@ Update the following to make the blog your own:
 
 | What | Where |
 | --- | --- |
-| Site URL | `astro.config.mjs` → `site` |
+| Site URL | `astro.config.ts` → `site` |
 | Blog title & meta | `src/layouts/BaseLayout.astro` → default props |
 | Header subtitles | `src/data/subtitles.ts` |
 | Custom domain (CNAME) | `CNAME` (delete if not using a custom domain) |

@@ -3,9 +3,9 @@
   "version": "3.6.3",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/check-title-length.mjs",
+    "predev": "node scripts/check-title-length.ts",
     "dev": "astro dev",
-    "prebuild": "node scripts/check-title-length.mjs",
+    "prebuild": "node scripts/check-title-length.ts",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"
@@ -21,6 +21,7 @@
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
+    "@types/mdast": "^4.0.4",
     "@types/node": "^20.19.43",
     "@types/sanitize-html": "^2.16.2",
     "typescript": "^5.9.3"

@@ -11,7 +11,7 @@ A personal static blog and portfolio website deployed to GitHub Pages at [michif
 - **Framework**: [Astro 7](https://astro.build) (SSG mode)
 - **Styling**: [Tailwind CSS v4](https://tailwindcss.com) via `@tailwindcss/vite` and `@tailwindcss/typography`
 - **Language**: TypeScript (`strict` mode enabled in `tsconfig.json`)
-- **Markdown Processing**: `@astrojs/markdown-remark` with `remark-github-blockquote-alert` and custom `./remark-jxl-hint.mjs`
+- **Markdown Processing**: `@astrojs/markdown-remark` with `remark-github-blockquote-alert` and custom `./remark-jxl-hint.ts`
 - **Comments**: Giscus (GitHub Discussions backend, configured in `giscus.json`)
 - **Search & Client Scripts**: Vanilla TypeScript modules in `src/scripts/`
 
@@ -25,7 +25,7 @@ A personal static blog and portfolio website deployed to GitHub Pages at [michif
 ├── dist/                          # Generated production build (do not edit directly)
 ├── public/                        # Static assets (favicons, self-hosted fonts, YYYY-MM-DD/ post media, standalone HTML CVs)
 ├── scripts/
-│   └── check-title-length.mjs     # SEO pre-check for post title (≤ 70 chars) and description (25–160 chars)
+│   └── check-title-length.ts     # SEO pre-check for post title (≤ 70 chars) and description (25–160 chars)
 ├── src/
 │   ├── components/                # Astro UI components (Header, Footer, PostCard, TagSidebar, etc.)
 │   ├── content/
@@ -41,12 +41,14 @@ A personal static blog and portfolio website deployed to GitHub Pages at [michif
 │   │   ├── resume/[slug].astro    # Resume pages
 │   │   ├── index.astro            # Homepage (post list + tag filter)
 │   │   ├── robots.txt.ts          # Dynamic robots.txt endpoint
+│   │   ├── scripts/[script].js.ts # JavaScript output for standalone pages
 │   │   ├── rss.xml.ts             # RSS feed generator
 │   │   └── sitemap.xml.ts         # Sitemap generator with <lastmod>
 │   ├── scripts/                   # Client-side scripts
 │   │   ├── analytics.ts           # Lightweight self-hosted pageview tracking
 │   │   ├── back-to-top.ts         # Smooth scroll-to-top button
 │   │   ├── code-copy.ts           # Code block copy button with visual feedback
+│   │   ├── cv-print.ts            # Standalone CV print button
 │   │   ├── external-links.ts      # Open external links in new tab
 │   │   ├── lang-switcher.ts       # Post language switcher toggle
 │   │   ├── lightbox.ts            # Image lightbox overlay
@@ -57,10 +59,10 @@ A personal static blog and portfolio website deployed to GitHub Pages at [michif
 │   └── env.d.ts                   # TypeScript environment types declaration
 ├── AGENTS.md                      # Universal AI instructions (this file)
 ├── CLAUDE.md                      # Symlink to AGENTS.md for Claude Code
-├── astro.config.mjs               # Astro configuration
+├── astro.config.ts                # Astro configuration
 ├── giscus.json                    # Giscus comment system configuration
 ├── package.json
-├── remark-jxl-hint.mjs            # Remark plugin for JPEG XL hints
+├── remark-jxl-hint.ts            # Remark plugin for JPEG XL hints
 └── tsconfig.json
 ```
 
@@ -68,13 +70,13 @@ A personal static blog and portfolio website deployed to GitHub Pages at [michif
 
 ## 3. Common Development Commands
 
-- `pnpm dev`: Run `predev` check (`check-title-length.mjs`) and start local development server (`http://localhost:4321`)
-- `pnpm build`: Run `prebuild` check (`check-title-length.mjs`) and build the static site into `dist/`
+- `pnpm dev`: Run `predev` check (`check-title-length.ts`) and start local development server (`http://localhost:4321`)
+- `pnpm build`: Run `prebuild` check (`check-title-length.ts`) and build the static site into `dist/`
 - `pnpm preview`: Preview the production build locally
-- `node scripts/check-title-length.mjs`: Manually run the post title and description length validator
+- `node scripts/check-title-length.ts`: Manually run the post title and description length validator
 
 > [!NOTE]
-> `@astrojs/check` is not installed in this repository, so `pnpm build` is the canonical end-to-end verification command after code or content changes (covering `check-title-length.mjs`, Zod content collection schemas, RSS `sanitize-html` rendering, and Vite/Rolldown bundling).
+> `@astrojs/check` is not installed in this repository, so `pnpm build` is the canonical end-to-end verification command after code or content changes (covering `check-title-length.ts`, Zod content collection schemas, RSS `sanitize-html` rendering, and Vite/Rolldown bundling).
 
 ---
 
@@ -96,7 +98,7 @@ A personal static blog and portfolio website deployed to GitHub Pages at [michif
   ---
   ```
 
-- **Title & Description Length Limits**: Keep the total rendered title (`title + " · Michifumi's Blog"`) at **70 characters or fewer** and `description` between **25 and 160 characters** to pass `scripts/check-title-length.mjs` and optimize search engine snippets.
+- **Title & Description Length Limits**: Keep the total rendered title (`title + " · Michifumi's Blog"`) at **70 characters or fewer** and `description` between **25 and 160 characters** to pass `scripts/check-title-length.ts` and optimize search engine snippets.
 - **Post Media**: Store post images and media in `public/YYYY-MM-DD/<filename>` and reference them as `/YYYY-MM-DD/<filename>` (do not place post media in `src/assets/`).
 - **Spelling**: Use **British English** (`normalise`, `centre`, `customised`, `civilisation`) across UI copy and English prose.
 - **Alerts**: Use GitHub-style blockquote alerts (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, `> [!CAUTION]`).
@@ -138,7 +140,7 @@ All generated or edited Markdown files (`*.md`) must strictly adhere to [markdow
    - The client-side script removes the headings and creates an interactive toggle button.
    - End the bilingual block with a horizontal rule (`---`) if followed by shared content.
 
-2. **JPEG XL Image Hints (`remark-jxl-hint.mjs`)**:
+2. **JPEG XL Image Hints (`remark-jxl-hint.ts`)**:
    - Always use `jxl hint` as the exact alt text for every `.jxl` image:
 
      ```markdown
