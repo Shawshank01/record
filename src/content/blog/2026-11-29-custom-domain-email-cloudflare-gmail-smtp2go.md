@@ -75,9 +75,21 @@ Follow the instructions for your client. [Apple Mail](#apple-mail-on-macos) · [
 
 ### Apple Mail on macOS
 
-Add Gmail as a manual IMAP account so you can pair it with SMTP2GO. This method requires 2-Step Verification and a Google app password. App passwords are unavailable with Advanced Protection and may be unavailable on accounts that use only security keys for 2-Step Verification. [Google's app password guide](https://support.google.com/accounts/answer/185833)
+Use Mail's built-in Google sign-in for your Gmail inbox and set SMTP2GO as the default outgoing server for that account. You don't need a Google app password.
 
-#### 1. Add Gmail via IMAP
+#### 1. Add Gmail to Apple Mail
+
+If you already receive Gmail in Mail, skip to step 2.
+
+##### Sign in with Google (recommended)
+
+1. Open **Mail → Add Account…** and choose **Google**.
+2. Follow Google's sign-in prompts and grant macOS access to Gmail.
+3. Make sure **Mail** is selected, then click **Done**. Continue to step 2 to add your alias.
+
+##### Manual IMAP setup (older Macs only)
+
+Use this method only if your version of Mail doesn't support Google's modern sign-in. Enable 2-Step Verification and [create a Google app password](https://support.google.com/accounts/answer/185833). App passwords are unavailable with Advanced Protection and may be unavailable on accounts that use only security keys for 2-Step Verification.
 
 1. Open **Mail → Settings** (`⌘,`), select the **Accounts** tab, and click **+** at the bottom left.
 2. Choose **Other Mail Account…** and click **Continue**.
@@ -92,15 +104,15 @@ Add Gmail as a manual IMAP account so you can pair it with SMTP2GO. This method 
 
 #### 2. Add Custom Domain Alias
 
-1. Select your newly added account in the **Accounts** sidebar and open the **Account Information** tab.
+1. Open **Mail → Settings → Accounts**, select your Gmail account in the sidebar and open the **Account Information** tab.
 2. Click the **Email Address** dropdown menu and select **Edit Email Addresses…**.
 3. Click **+**, enter your display name and `<prefix>@yourdomain.com`, and click **OK**. [Apple's alias guide](https://support.apple.com/en-asia/guide/mail/mlhlp1205/mac)
 4. To make the alias the default for new messages, go to **Mail → Settings → Composing → Send new messages from** and select `<prefix>@yourdomain.com`. [Apple's composing settings guide](https://support.apple.com/en-al/guide/mail/cpmlprefcomp/mac)
 
-#### 3. Bind SMTP2GO Outgoing Server
+#### 3. Set SMTP2GO as the Default Outgoing Server
 
-1. Switch to the **Server Settings** tab for the same account.
-2. Under **Outgoing Mail Server (SMTP)**, open the **Account** dropdown and choose **Edit SMTP Server List…**.
+1. In **Mail → Settings → Accounts**, select your Gmail account and open **Server Settings**.
+2. Open the **Outgoing Mail Account** dropdown (or **Account** under **Outgoing Mail Server (SMTP)**) and choose **Edit SMTP Server List…**.
 3. Click **+** to add a new outgoing server using the following settings.
 
    - **Description:** `SMTP2GO`
@@ -111,7 +123,7 @@ Add Gmail as a manual IMAP account so you can pair it with SMTP2GO. This method 
    - **Port:** `2525` with **Use TLS/SSL** checked
    - **Authentication:** `Password`
 
-4. Click **OK**, then select **SMTP2GO** in the outgoing **Account** dropdown. Click **Save** if prompted. [Apple's server settings guide](https://support.apple.com/en-ie/guide/mail/cpmlprefacctadv/mac)
+4. Click **OK**, then select **SMTP2GO** from the same dropdown to make it the default outgoing server for this Gmail account. Click **Save** if prompted. [Apple's server settings guide](https://support.apple.com/en-ie/guide/mail/cpmlprefacctadv/mac)
 
    ![jxl hint](/2026-11-29/mail-app-2.jxl)
 
