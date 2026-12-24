@@ -19,16 +19,14 @@
     }
 
     :root {
-      --primary: #0f172a;
-      /* Slate 900 */
+      --primary: #000000;
       --secondary: #1e3a8a;
       /* Blue 900 */
       --accent: #2563eb;
       /* Blue 600 */
       --accent-light: #eff6ff;
       /* Blue 50 */
-      --text: #1e293b;
-      /* Slate 800 */
+      --text: #000000;
       --text-muted: #475569;
       /* Slate 600 */
       --text-light: #64748b;
@@ -221,22 +219,12 @@
       white-space: nowrap;
     }
 
-    .badge-visa {
-      background: #ecfdf5;
-      color: #065f46;
-      border: 1px solid #a7f3d0;
-    }
-
-    .badge-reloc {
-      background: #eff6ff;
+    .badge-visa,
+    .badge-reloc,
+    .badge-lang {
+      background: var(--accent-light);
       color: #1e40af;
       border: 1px solid #bfdbfe;
-    }
-
-    .badge-lang {
-      background: #f8fafc;
-      color: #334155;
-      border: 1px solid #cbd5e1;
     }
 
     /* Section Component */
@@ -338,7 +326,7 @@
 
     .edu-grade {
       font-weight: 700;
-      color: #047857;
+      color: var(--secondary);
       font-size: 7.9pt;
     }
 
@@ -616,7 +604,7 @@
       <span class="tips" style="margin-left: 12px;">Print Settings: Select <strong>Save as PDF</strong> &bull; Uncheck
         <strong>Headers and footers</strong> &bull; Check <strong>Background graphics</strong></span>
     </div>
-    <button class="btn-print" data-cv-print>
+    <button type="button" class="btn-print" data-cv-print onclick="window.print()">
       <svg style="width:14px;height:14px;fill:currentColor;" viewBox="0 0 24 24">
         <path
           d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z" />
@@ -1077,8 +1065,13 @@
 
   </div>
 
-  <script src="scripts/cv-print.js" defer></script>
-  <script src="scripts/analytics.js" defer></script>
+  <script>
+    if (["michifumi.de", "www.michifumi.de"].includes(location.hostname)) {
+      const script = document.createElement("script");
+      script.src = "/scripts/analytics.js";
+      document.head.appendChild(script);
+    }
+  </script>
 </body>
 
 </html>
