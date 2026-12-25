@@ -2,7 +2,7 @@
 title: "Daily Updates on Linux and macOS"
 description: "Satisfying the compulsion for daily system updates with a custom bash script for Linux and Docker."
 pubDate: 2026-01-07
-updateDate: 2026-11-06
+updateDate: 2026-12-25
 tags:
   - GNU/Linux
   - Docker
@@ -27,21 +27,31 @@ That's why I need to write an update script to satisfy my perverted desire to up
 
 ## Installation and Usage
 
-1. Create the script file:
+> [!WARNING]
+> The Debian and Fedora scripts automatically approve package changes.
+> The container names limit Watchtower updates, but
+> [Docker pruning](https://docs.docker.com/engine/manage-resources/pruning/)
+> affects the entire host. It deletes all stopped containers and can then
+> delete their unused anonymous volumes, including any data stored there.
+> Back up anything you need before running the script.
 
-    ```bash
-    sudo nano /usr/local/bin/up.sh
-    ```
+### 1. Create the script file
 
-2. Paste the content from your OS-specific script ([Debian-based Linux](#debian-based-linux), [Fedora/RHEL/CentOS 8+](#fedorarhelcentos-8), or [Fedora CoreOS](#fedora-coreos-automatic-updates-via-zincati)) into the file and save it.
+```bash
+sudo nano /usr/local/bin/up.sh
+```
 
-3. Make the script executable:
+### 2. Paste the content from your OS-specific script
 
-    ```bash
-    sudo chmod +x /usr/local/bin/up.sh
-    ```
+[Debian-based Linux](#debian-based-linux), [Fedora/RHEL/CentOS 8+](#fedorarhelcentos-8), or [Fedora CoreOS](#fedora-coreos-automatic-updates-via-zincati) into the file and save it.
 
-4. Run the script from anywhere in the terminal:
+### 3. Make the script executable
+
+```bash
+sudo chmod +x /usr/local/bin/up.sh
+```
+
+### 4. Run the script from anywhere in the terminal
 
 ```bash
 up.sh
@@ -51,35 +61,28 @@ up.sh
 
 ## Debian-based Linux
 
-Here is the `up.sh` script that handles system and Docker updates:
-
 ```bash
 #!/bin/bash
+set -euo pipefail
 
-# Ensure the script exits if any command fails
-set -e
-
-echo "--- Starting System Update ---"
+echo "--- Updating system packages ---"
 sudo apt-get update
-sudo apt-get full-upgrade -y
+sudo apt-get dist-upgrade -y
 sudo apt-get autoremove -y
 
-echo "--- Vacuuming Systemd Logs ---"
+echo "--- Vacuuming systemd logs ---"
 sudo journalctl --vacuum-size=200M --vacuum-time=14d
 
-echo "--- Updating Docker Containers via Watchtower ---"
-# Note: Docker API version is essential for Watchtower to function correctly
-sudo docker run --rm \
-    -e DOCKER_API_VERSION=1.44 \
+echo "--- Updating selected Docker containers ---"
+# Replace the example names below with your own container names.
+sudo docker run --rm --pull=always \
     -v /var/run/docker.sock:/var/run/docker.sock \
-    containrrr/watchtower \
-    --run-once \
-    --cleanup \
-    your container names (separate by space)
+    nickfedor/watchtower \
+    --run-once --cleanup your-container-1 your-container-2
 
 echo "--- Cleaning up unused Docker resources ---"
 sudo docker container prune -f
-# Remove -a to keep cached images or keep it for deep clean
+# Remove -a to prune only dangling images, or keep it to remove all unused images.
 sudo docker image prune -a -f
 sudo docker volume prune -f
 sudo docker network prune -f
@@ -88,7 +91,7 @@ sudo docker builder prune -f
 echo "Update complete!"
 ```
 
-[Go back Step 3 to continue](#installation-and-usage)
+[Go back Step 3 to continue](#3-make-the-script-executable)
 
 ---
 
@@ -96,28 +99,25 @@ echo "Update complete!"
 
 ```bash
 #!/bin/bash
-set -e
+set -euo pipefail
 
-echo "--- Starting System Update ---"
-sudo dnf upgrade -y
+echo "--- Updating system packages ---"
+sudo dnf upgrade --refresh -y
 sudo dnf autoremove -y
 
-echo "--- Vacuuming Systemd Logs ---"
+echo "--- Vacuuming systemd logs ---"
 sudo journalctl --vacuum-size=200M --vacuum-time=14d
 
-echo "--- Updating Docker Containers via Watchtower ---"
-# Note: Docker API version is essential for Watchtower to function correctly
-sudo docker run --rm \
-    -e DOCKER_API_VERSION=1.44 \
+echo "--- Updating selected Docker containers ---"
+# Replace the example names below with your own container names.
+sudo docker run --rm --pull=always \
     -v /var/run/docker.sock:/var/run/docker.sock \
-    containrrr/watchtower \
-    --run-once \
-    --cleanup \
-    your container names (separate by space)
+    nickfedor/watchtower \
+    --run-once --cleanup your-container-1 your-container-2
 
 echo "--- Cleaning up unused Docker resources ---"
 sudo docker container prune -f
-# Remove -a to keep cached images or keep it for deep clean
+# Remove -a to prune only dangling images, or keep it to remove all unused images.
 sudo docker image prune -a -f
 sudo docker volume prune -f
 sudo docker network prune -f
@@ -126,7 +126,7 @@ sudo docker builder prune -f
 echo "Update complete!"
 ```
 
-[Go back Step 3 to continue](#installation-and-usage)
+[Go back Step 3 to continue](#3-make-the-script-executable)
 
 ---
 
@@ -196,7 +196,7 @@ sudo journalctl --vacuum-size=200M --vacuum-time=14d
 echo ""
 echo "--- Cleaning up unused Podman resources ---"
 # Deletes stopped containers, unused networks, and dangling images
-podman system prune -f 
+podman system prune -f
 
 # Removes unused volumes specifically (since system prune doesn't include volumes by default)
 podman volume prune -f
@@ -241,7 +241,7 @@ toolbox rm fedora-toolbox-43
 podman rmi registry.fedoraproject.org/fedora-toolbox:43
 ```
 
-[Go back Step 3 to continue](#installation-and-usage)
+[Go back Step 3 to continue](#3-make-the-script-executable)
 
 ---
 
@@ -274,7 +274,7 @@ nano ~/.zshrc
 Add the following line:
 
 ```bash
-alias up='brew upgrade && brew autoremove && brew cleanup --prune=all'
+alias bup='brew upgrade && brew autoremove && brew cleanup --prune=all'
 ```
 
 Then reload your shell:
@@ -283,7 +283,7 @@ Then reload your shell:
 source ~/.zshrc
 ```
 
-Now you can simply type `up` to update everything that installed from homebrew!
+Now you can simply type `bup` to update everything that installed from homebrew.
 
 ### MacPorts
 
@@ -294,7 +294,7 @@ needed:
 ```bash
 sudo port selfupdate
 sudo port -p -b upgrade outdated
-sudo port reclaim
+sudo port -b reclaim
 ```
 
 You can also inspect the ports installed on your Mac:
@@ -304,7 +304,7 @@ port installed requested
 port installed
 ```
 
-### MacPorts shortcuts in `~/.zshrc`
+#### MacPorts shortcuts in `~/.zshrc`
 
 After trying the basic commands, you can add aliases to `~/.zshrc`:
 
@@ -315,10 +315,10 @@ nano ~/.zshrc
 Add these lines:
 
 ```bash
-alias mup='sudo port selfupdate && sudo port -p -b upgrade outdated; sudo port reclaim'
-alias mbuild='sudo port -v -s upgrade'
-alias mls='port installed requested'
-alias mla='port installed'
+alias pup='sudo port selfupdate && sudo port -p -b upgrade outdated; sudo port -b reclaim'
+alias pbuild='sudo port -v -s upgrade'
+alias pls='port installed requested'
+alias pla='port installed'
 ```
 
 Reload your shell to make the aliases available:
@@ -327,5 +327,5 @@ Reload your shell to make the aliases available:
 source ~/.zshrc
 ```
 
-You can now use `mup` for daily updates and cleanup, `mbuild` for a source
-upgrade, `mls` to list requested ports, and `mla` to list all installed ports.
+You can now use `pup` for daily updates and cleanup, `pbuild` for a source
+upgrade, `pls` to list requested ports, and `pla` to list all installed ports.

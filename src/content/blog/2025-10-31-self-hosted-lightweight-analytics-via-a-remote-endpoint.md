@@ -2,7 +2,7 @@
 title: "Self‑Hosted Analytics for a Personal Blog"
 description: "How I added privacy‑friendly visitor statistics to a static Astro site using a tiny Node.js endpoint, SQLite, PM2, and Caddy."
 pubDate: 2025-11-01
-updateDate: 2026-10-06
+updateDate: 2026-12-25
 tags:
   - GNU/Linux
   - Fedora CoreOS
@@ -14,6 +14,9 @@ tags:
 ---
 
 Instead of using third‑party analytics like Cloudflare, I'm running a tiny **self‑hosted** tracker and you can also learn how it works and replicate it.
+
+> [!NOTE]
+> **December 2026 update:** This original guide uses Node.js 22 and `better-sqlite3`. For the newer **Node.js 26 + built-in `node:sqlite` + `express`-only** setup (and upgrading an existing container), see [Migrating Self-Hosted Analytics to Node.js 26](/blog/2026-12-25-migrating-self-hosted-analytics-to-node-26/).
 
 ## What I've built
 
@@ -361,7 +364,7 @@ On the Fedora CoreOS host, build the image
 
 ```bash
 cd ~/page-stats
-podman build -t localhost/page-stats:latest .
+podman build --pull=always -t localhost/page-stats:latest .
 ```
 
 #### Step 3: Create a data directory for persistence
@@ -472,7 +475,7 @@ journalctl --user -u page-stats.service -n 50
 >
 > ```bash
 > cd ~/page-stats
-> podman build -t localhost/page-stats:latest .
+> podman build --pull=always -t localhost/page-stats:latest .
 > systemctl --user restart page-stats.service
 > ```
 >
