@@ -2,7 +2,7 @@
 title: "Daily Updates on Linux and macOS"
 description: "Satisfying the compulsion for daily system updates with a custom bash script for Linux and Docker."
 pubDate: 2026-01-07
-updateDate: 2026-12-25
+updateDate: 2026-12-26
 tags:
   - GNU/Linux
   - Docker
@@ -28,12 +28,7 @@ That's why I need to write an update script to satisfy my perverted desire to up
 ## Installation and Usage
 
 > [!WARNING]
-> The Debian and Fedora scripts automatically approve package changes.
-> The container names limit Watchtower updates, but
-> [Docker pruning](https://docs.docker.com/engine/manage-resources/pruning/)
-> affects the entire host. It deletes all stopped containers and can then
-> delete their unused anonymous volumes, including any data stored there.
-> Back up anything you need before running the script.
+> The Debian and Fedora scripts automatically approve package changes. The container names limit Watchtower updates, but [Docker pruning](https://docs.docker.com/engine/manage-resources/pruning/) affects the entire host. It deletes all stopped containers and can then delete their unused anonymous volumes, including any data stored there. Back up anything you need before running the script.
 
 ### 1. Create the script file
 
@@ -132,116 +127,119 @@ echo "Update complete!"
 
 ## Fedora CoreOS (Automatic Updates via Zincati)
 
-**Fedora CoreOS is different**, it uses **Zincati** for fully automatic updates. Unlike traditional Linux distributions, Fedora CoreOS requires **no manual intervention** for system updates.
+[Zincati](https://coreos.github.io/zincati/) checks for Fedora CoreOS updates and stages them automatically. The host boots into the new deployment at the next reboot, according to your Zincati strategy. I use `up.sh` to check the deployment status, update containers and reclaim disk space.
 
-**How Zincati Works:**
+### Fedora CoreOS maintenance script
 
-Zincati is the automatic update agent that:
+Run `up.sh` as the user who owns the containers. You can use it without Quadlet or Toolbox. If no containers are configured for updates, `podman auto-update` has nothing to do and the script continues to cleanup.
 
-1. **Periodically checks** for new Fedora CoreOS releases from the Cincinnati update server
-2. **Automatically downloads and stages** updates in the background (no bandwidth concerns during work hours)
-3. **Handles reboots** based on your configured strategy
-
-**Update Strategies:**
-
-Zincati supports different reboot strategies (configured in `/etc/zincati/config.d/`):
-
-- **`immediate`**: Reboots immediately after staging an update (default on Google Cloud Platform)
-- **`fleet_lock`**: Coordinates with other nodes to prevent simultaneous reboots (cluster-friendly)
-- **`periodic`**: Reboots only during specified time windows (e.g., 2-4 AM on weekends)
-
-You can check your current strategy with:
-
-```bash
-systemctl status zincati | grep "update strategy"
-```
-
-**Important:** Fedora CoreOS uses `rpm-ostree`, which means updates are **atomic** and **always require a reboot**. The new version is staged as a separate deployment and only becomes active after reboot. This ensures:
-
-- Zero chance of broken updates (either fully applied or not at all)
-- Instant rollback capability (previous version remains available)
-- No "partially updated" system states
-
-**The Script:**
-
-Since Zincati handles system updates automatically, the script focuses on **checking status** and **updating containers**:
+> [!WARNING]
+> Pruning applies to the whole user's Podman storage. It can remove stopped containers, including stopped Toolboxes, and then delete unused anonymous volumes. Save anything important before running these commands.
 
 ```bash
 #!/bin/bash
 set -euo pipefail
 
-echo "--- Checking for staged system updates ---"
+echo "--- Checking Fedora CoreOS deployments ---"
 rpm-ostree status
+systemctl is-active zincati.service
 
-# Update toolbox container
-# After a major version upgrade, the default toolbox
-# container won't exist yet. Create it automatically if missing.
-echo ""
-echo "--- Updating Toolbox Container ---"
-if ! toolbox run true 2>/dev/null; then
-    echo "Default toolbox container not found. Creating..."
-    toolbox create -y
-fi
-
-# Upgrade, autoremove dependencies, AND purge the massive DNF download cache
-toolbox run sudo dnf upgrade -y
-toolbox run sudo dnf autoremove -y
-toolbox run sudo dnf clean all
-
-echo ""
-echo "--- Vacuuming Systemd Logs ---"
+echo "--- Vacuuming systemd logs ---"
 sudo journalctl --vacuum-size=200M --vacuum-time=14d
 
-# Clean up unused Podman resources
-echo ""
+echo "--- Updating selected Podman containers ---"
+podman auto-update
+
 echo "--- Cleaning up unused Podman resources ---"
-# Deletes stopped containers, unused networks, and dangling images
 podman system prune -f
-
-# Removes unused volumes specifically (since system prune doesn't include volumes by default)
 podman volume prune -f
-
-# Optional deep clean: Removes all unused images, not just dangling ones
+# Optional deep clean. This also removes unused tagged rollback images.
 # podman image prune -a -f
 
-echo ""
 echo "Update complete!"
-
-echo "Note: System updates are managed automatically by Zincati."
-```
-
-**Note**: Fedora CoreOS uses Podman by default. For automatic container updates, use [`podman auto-update`](https://docs.podman.io/en/stable/markdown/podman-auto-update.1.html) with containers running inside systemd units and the `io.containers.autoupdate` label. Podman also ships with a `podman-auto-update.timer` that triggers updates daily.
-
-**Cleaning up old toolbox containers after a major version upgrade:**
-
-After Zincati upgrades Fedora CoreOS to a new major version, the script above creates a new toolbox container. The old toolbox container will remain on disk. To check and clean it up:
-
-```bash
-toolbox list
-```
-
-You'll see something like:
-
-```text
-CONTAINER ID  CONTAINER NAME      CREATED      STATUS   IMAGE NAME
-a1b2c3d4e5f6  fedora-toolbox-43   3 months ago  running  registry.fedoraproject.org/fedora-toolbox:43
-f6e5d4c3b2a1  fedora-toolbox-44   2 minutes ago running  registry.fedoraproject.org/fedora-toolbox:44
-```
-
-Your files in `~/` (e.g. `~/backups`, `~/page-stats`) are **not** stored inside the toolbox — toolbox bind-mounts your home directory into the container. Removing an old toolbox only deletes the **packages** installed via `dnf` inside it (Node.js, npm, etc.), not your files.
-
-If you no longer need the old toolbox:
-
-```bash
-# Stop and remove the old container
-podman stop fedora-toolbox-43
-toolbox rm fedora-toolbox-43
-
-# Optionally, remove the old base image to free disk space
-podman rmi registry.fedoraproject.org/fedora-toolbox:43
 ```
 
 [Go back Step 3 to continue](#3-make-the-script-executable)
+
+### Enabling automatic container updates (optional)
+
+Choose one of the following options for each container. Both examples run Nginx on `127.0.0.1:8081` as a regular user. Use your own fully qualified image name, including the registry and tag, and adjust the port mapping to suit your application.
+
+#### Option 1: Quadlet (recommended for new containers)
+
+Fedora CoreOS includes [Quadlet](https://docs.podman.io/en/stable/markdown/podman-systemd.unit.5.html) with Podman. It generates systemd services from `.container` files. There is nothing extra to install.
+
+For rootless containers, look in `~/.config/containers/systemd/`. If you already have a Quadlet file, add `AutoUpdate=registry` under its existing `[Container]` heading. Otherwise, create one for Nginx.
+
+```bash
+mkdir -p ~/.config/containers/systemd
+nano ~/.config/containers/systemd/nginx.container
+```
+
+```ini
+[Container]
+ContainerName=nginx
+Image=docker.io/library/nginx:alpine
+AutoUpdate=registry
+PublishPort=127.0.0.1:8081:80
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
+```
+
+Reload systemd to generate `nginx.service`, then start it or restart it if it is already running. Make future edits in `nginx.container`.
+
+```bash
+systemctl --user daemon-reload
+systemctl --user restart nginx.service
+```
+
+#### Option 2: Existing Podman systemd services
+
+If you wrote a systemd unit that runs `podman run`, you can keep it. Use `systemctl --user cat nginx.service` to find the unit file, replacing `nginx.service` with your service name. For example, I would edit this file:
+
+```bash
+nano ~/.config/systemd/user/nginx.service
+```
+
+Keep your existing ports, volumes and other application settings. Add `Environment=PODMAN_SYSTEMD_UNIT=%n` under `[Service]` so Podman knows which unit to restart. Add `--label io.containers.autoupdate=registry` before the image name in `ExecStart`. The unit must recreate the container from the image on each restart. Here is a complete example.
+
+```ini
+[Unit]
+Description=Nginx web server
+
+[Service]
+Environment=PODMAN_SYSTEMD_UNIT=%n
+Restart=always
+ExecStart=/usr/bin/podman run --rm --replace --name nginx \
+    --label io.containers.autoupdate=registry \
+    -p 127.0.0.1:8081:80 \
+    docker.io/library/nginx:alpine
+ExecStop=/usr/bin/podman stop -t 10 nginx
+
+[Install]
+WantedBy=default.target
+```
+
+Reload and restart the service once to apply the label.
+
+```bash
+systemctl --user daemon-reload
+systemctl --user restart nginx.service
+```
+
+#### Check for updates
+
+With either option, preview updates without restarting any containers.
+
+```bash
+podman auto-update --dry-run
+```
+
+Each time you run `up.sh`, [Podman](https://docs.podman.io/en/stable/markdown/podman-auto-update.1.html) checks the configured images once. When the registry has a new image for the same tag, Podman pulls it and restarts the corresponding systemd unit. No timer is required.
 
 ---
 
@@ -287,9 +285,7 @@ Now you can simply type `bup` to update everything that installed from homebrew.
 
 ### MacPorts
 
-If you use MacPorts instead of Homebrew, start with these commands to update
-the package index, upgrade outdated ports, and remove files that are no longer
-needed:
+If you use MacPorts instead of Homebrew, start with these commands to update the package index, upgrade outdated ports, and remove files that are no longer needed:
 
 ```bash
 sudo port selfupdate
@@ -327,5 +323,4 @@ Reload your shell to make the aliases available:
 source ~/.zshrc
 ```
 
-You can now use `pup` for daily updates and cleanup, `pbuild` for a source
-upgrade, `pls` to list requested ports, and `pla` to list all installed ports.
+You can now use `pup` for daily updates and cleanup, `pbuild` for a source upgrade, `pls` to list requested ports, and `pla` to list all installed ports.

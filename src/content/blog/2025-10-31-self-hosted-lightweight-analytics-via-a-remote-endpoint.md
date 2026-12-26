@@ -2,7 +2,7 @@
 title: "Self‑Hosted Analytics for a Personal Blog"
 description: "How I added privacy‑friendly visitor statistics to a static Astro site using a tiny Node.js endpoint, SQLite, PM2, and Caddy."
 pubDate: 2025-11-01
-updateDate: 2026-12-25
+updateDate: 2026-12-26
 tags:
   - GNU/Linux
   - Fedora CoreOS
@@ -275,10 +275,10 @@ node server.js
 In another shell:
 
 ```bash
-curl -X POST http://localhost:8080/track \
+curl -X POST http://127.0.0.1:8080/track \
   -H "Content-Type: text/plain" \
   -d '{"path":"/hello","referrer":""}'
-curl "http://localhost:8080/summary"
+curl "http://127.0.0.1:8080/summary"
 ```
 
 You should see a JSON object with total views and breakdowns.
@@ -399,9 +399,9 @@ Wants=network-online.target
 Type=simple
 Restart=always
 RestartSec=10
-ExecStartPre=-/usr/bin/podman rm -f -i page-stats
-ExecStart=/usr/bin/podman run --rm --name page-stats \
-  -p 8080:8080 \
+
+ExecStart=/usr/bin/podman run --rm --replace --name page-stats \
+  -p 127.0.0.1:8080:8080 \
   -v %h/page-stats/data:/app/data:Z \
   localhost/page-stats:latest
 
@@ -411,6 +411,10 @@ ExecStop=/usr/bin/podman stop -t 10 page-stats
 WantedBy=default.target
 EOF
 ```
+
+Caddy runs on the same host, so I publish port 8080 only on IPv4 loopback. This prevents remote clients from connecting directly to Express and bypassing Caddy’s authentication. Processes on the host can still connect. Keep Express listening on port 8080 inside the container.
+
+Podman’s `--replace` removes any existing container named `page-stats` before starting the new one. The database stays in `%h/page-stats/data` on the host.
 
 #### Step 5: Enable and start the service
 
@@ -574,6 +578,8 @@ caddy hash-password
 
 ### Configure Caddyfile
 
+Replace `REPLACE_WITH_YOUR_BCRYPT_HASH` with the full hash generated above. Caddy answers `OPTIONS` requests directly and forwards public beacons from `POST /v1/ping` to `/track`. The fallback `handle` requires authentication for everything else, including `/summary`, `/daily` and `/export`. Both proxy routes strip the `Authorization` header before forwarding requests to Express.
+
 Then configure `/etc/caddy/Caddyfile`:
 
 ```bash
@@ -611,21 +617,26 @@ api.michifumi.de {
                 respond 204
         }
 
-        # The only public endpoint: the blog sends beacons to /v1/ping
-        # (no credentials) and Caddy rewrites it to the app's internal /track route
-        handle /v1/ping {
+        # Only POST requests to the beacon reach Express without a login
+        @beacon {
+                path /v1/ping
+                method POST
+        }
+        handle @beacon {
                 rewrite * /track
-                reverse_proxy localhost:8080
+                reverse_proxy 127.0.0.1:8080 {
+                        header_up -Authorization
+                }
         }
 
-        # All other endpoints (/summary, /daily, /export) require login
-        @protected not path /v1/ping
-        handle @protected {
+        # Authenticate all remaining requests at Caddy
+        handle {
                 basic_auth {
-                        # Replace with your own username and the hash from caddy hash-password
-                        admin $2a$14$REPLACE_WITH_YOUR_HASH
+                        admin REPLACE_WITH_YOUR_BCRYPT_HASH
                 }
-                reverse_proxy localhost:8080
+                reverse_proxy 127.0.0.1:8080 {
+                        header_up -Authorization
+                }
         }
 }
 ```
@@ -755,6 +766,8 @@ sudo systemctl daemon-reload
 
 #### Update the Caddyfile
 
+Use the same username and bcrypt hash as in the standard configuration.
+
 ```text
 {
         http_port 8081
@@ -790,20 +803,26 @@ api.michifumi.de {
                 respond 204
         }
 
-        # The only public endpoint: the blog sends beacons to /v1/ping
-        # (no credentials) and Caddy rewrites it to the app's internal /track route
-        handle /v1/ping {
+        # Only POST requests to the beacon reach Express without a login
+        @beacon {
+                path /v1/ping
+                method POST
+        }
+        handle @beacon {
                 rewrite * /track
-                reverse_proxy localhost:8080
+                reverse_proxy 127.0.0.1:8080 {
+                        header_up -Authorization
+                }
         }
 
-        # All other endpoints (/summary, /daily, /export) require login
-        @protected not path /v1/ping
-        handle @protected {
+        # Authenticate all remaining requests at Caddy
+        handle {
                 basic_auth {
-                        admin $2a$14$REPLACE_WITH_YOUR_HASH
+                        admin REPLACE_WITH_YOUR_BCRYPT_HASH
                 }
-                reverse_proxy localhost:8080
+                reverse_proxy 127.0.0.1:8080 {
+                        header_up -Authorization
+                }
         }
 }
 ```
@@ -1201,7 +1220,7 @@ sqlite3 ~/page-stats/data/stats.db ".backup '/home/YOUR_USERNAME/backups/stats-$
 
 ## 9) Troubleshooting
 
-- **"Cannot GET /"** when visiting the VM IP: normal — the app only responds to `/track`, `/summary`, `/daily`, and `/export`. Through Caddy, the public beacon path is `/v1/ping`, and everything else asks for a login.
+- **"Cannot GET /"** when testing Express locally is normal. There is no route for `/`. On Fedora CoreOS, check `podman port page-stats` if port 8080 is reachable from another machine. It should show `8080/tcp -> 127.0.0.1:8080`.
 - **Mixed content blocked**: ensure the endpoint is **HTTPS** and CORS allows your blog origin.
 - **TLS error (`tlsv1 alert internal error`)**: Caddy has no site block or certificate for that hostname yet. Check that the Caddyfile has the new block, that the `api` record resolves to your VM, and read `sudo journalctl -u caddy -f`.
 - **DNS check fails**: if your DNS is on Cloudflare, gray‑cloud the `api` record until the certificate is issued.
@@ -1214,10 +1233,10 @@ sqlite3 ~/page-stats/data/stats.db ".backup '/home/YOUR_USERNAME/backups/stats-$
 You can manually test your tracking endpoint with:
 
 ```bash
-curl -X POST http://localhost:8080/track \
+curl -X POST http://127.0.0.1:8080/track \
   -H "Content-Type: text/plain" \
   -d '{"path":"/hello","referrer":""}'
-curl "http://localhost:8080/summary"
+curl "http://127.0.0.1:8080/summary"
 ```
 
 A new entry appearing in `/summary` confirms your app is working correctly. To test the public path through Caddy as well:
