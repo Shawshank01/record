@@ -78,7 +78,7 @@ If `server.js` also contains an unused `const cors = require("cors");` (as mine 
 sed -i '/^const cors = require("cors");$/d' ~/page-stats/server.js
 ```
 
-### Step 3: Remove `better-sqlite3` and `cors`, then fix npm vulnerabilities
+### Step 3: Remove `better-sqlite3` and `cors`, then audit the remaining dependencies
 
 Copy only `package.json` and `package-lock.json` into a separate temporary directory (`$HOME/page-stats-mig`) before running `npm` inside a helper container. Mounting all of `~/page-stats` with `:Z` would relabel `~/page-stats/data` with a different SELinux MCS category and break live SQLite writes:
 
@@ -97,20 +97,18 @@ cat "$HOME/page-stats-mig/package.json"
 
 Confirm that `dependencies` now lists only `"express": "^5.2.1"` (or the installed Express version).
 
-Next, audit the old lockfile. Mine initially reported four transitive vulnerabilities (`1 moderate`, `2 high`, `1 critical`), including one directly touching request-body parsing middleware used by this app:
-
-- **`body-parser` (high):** DoS via invalid limit values ([GHSA-v422-hmwv-36x6](https://github.com/advisories/GHSA-v422-hmwv-36x6)) and trailing bytes after compressed request bodies ([GHSA-27r3-jxmh-p828](https://github.com/advisories/GHSA-27r3-jxmh-p828)).
-- **`path-to-regexp` (high):** ReDoS issues ([GHSA-j3q9-mxjg-w52f](https://github.com/advisories/GHSA-j3q9-mxjg-w52f), [GHSA-27v5-c462-wpq7](https://github.com/advisories/GHSA-27v5-c462-wpq7)).
-- **`proxy-addr` (critical):** IP spoofing via IPv4-mapped IPv6 trust subnets with short IPv4-sized prefixes ([GHSA-jqcg-44mw-7w3h](https://github.com/advisories/GHSA-jqcg-44mw-7w3h)). Numeric `trust proxy` (`1`) does not use that subnet configuration, though upgrading removes the vulnerable package version anyway.
-- **`qs` (moderate):** Several parsing and serialisation DoS advisories ([GHSA-w7fw-mjwx-w883](https://github.com/advisories/GHSA-w7fw-mjwx-w883), [GHSA-q8mj-m7cp-5q26](https://github.com/advisories/GHSA-q8mj-m7cp-5q26), [GHSA-4mjr-xmp4-gh2g](https://github.com/advisories/GHSA-4mjr-xmp4-gh2g), [GHSA-6pq8-jhm2-2vcw](https://github.com/advisories/GHSA-6pq8-jhm2-2vcw)).
-
-All four had non-breaking fixes available. Inspect and patch them in the same helper directory, then copy the updated files back:
+Before rebuilding, audit the updated dependency tree.
 
 ```bash
 podman run --rm -v "$HOME/page-stats-mig:/app:Z" -w /app \
   docker.io/library/node:26-alpine \
   npm audit
+```
 
+If the audit reports vulnerabilities, review the findings. To apply compatible
+fixes, update the lockfile and run the audit again to see what remains.
+
+```bash
 podman run --rm -v "$HOME/page-stats-mig:/app:Z" -w /app \
   docker.io/library/node:26-alpine \
   npm audit fix --package-lock-only
@@ -118,11 +116,14 @@ podman run --rm -v "$HOME/page-stats-mig:/app:Z" -w /app \
 podman run --rm -v "$HOME/page-stats-mig:/app:Z" -w /app \
   docker.io/library/node:26-alpine \
   npm audit
-
-cp "$HOME/page-stats-mig/package.json" "$HOME/page-stats-mig/package-lock.json" "$HOME/page-stats/"
 ```
 
-The final audit should report `found 0 vulnerabilities`.
+Even if the first audit found no vulnerabilities, copy both files back to
+the project so the build picks up the dependency changes.
+
+```bash
+cp "$HOME/page-stats-mig/package.json" "$HOME/page-stats-mig/package-lock.json" "$HOME/page-stats/"
+```
 
 ### Step 4: Update the `Dockerfile`, rebuild, and smoke-test
 
@@ -188,7 +189,7 @@ curl -sI -X OPTIONS https://api.michifumi.de/v1/ping | grep -iE '^HTTP/|access-c
 
 The output should show `v26.15.1`, the existing analytics data on `/summary` and `/daily`, `HTTP/1.1 200 OK` with `text/csv` on `/export`, and `HTTP/2 204` with all four `access-control-*` headers from Caddy. Finally, load a page on the blog (without a blocker blocking the analytics subdomain) and confirm `total_views` and `last_visit` increment in `/summary`.
 
-### Rollback (if needed)
+#### Rollback (if needed)
 
 If anything goes wrong after restarting, switch straight back to the backup image and original files:
 
@@ -209,3 +210,5 @@ podman rmi localhost/page-stats:node26-candidate \
   localhost/page-stats:node22-backup \
   docker.io/library/node:22-alpine
 ```
+
+### Update
