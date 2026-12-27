@@ -5,7 +5,7 @@ pubDate: 2026-12-01
 tags:
   - JIT
   - iOS
-  - Linux
+  - GNU/Linux
   - Tailscale
 ---
 

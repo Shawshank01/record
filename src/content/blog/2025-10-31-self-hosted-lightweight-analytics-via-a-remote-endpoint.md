@@ -11,6 +11,7 @@ tags:
   - Caddy
   - Cloudflare
   - Database
+  - Shell Script
 ---
 
 Instead of using third‑party analytics like Cloudflare, I'm running a tiny **self‑hosted** tracker and you can also learn how it works and replicate it.

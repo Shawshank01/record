@@ -4,7 +4,7 @@ description: "Forward custom domain email to Gmail with Cloudflare, and send thr
 pubDate: 2026-11-29
 tags:
   - Cloudflare
-  - Domain
+  - Domain Names
   - Email
   - Gmail
   - SMTP2GO

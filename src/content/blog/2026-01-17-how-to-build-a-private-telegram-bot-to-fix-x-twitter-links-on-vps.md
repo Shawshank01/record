@@ -6,8 +6,7 @@ updateDate: 2026-02-14
 tags:
   - Privacy
   - GNU/Linux
-  - Telegram
-  - Bot
+  - Telegram Bot
   - Python
   - VPS
   - X/Twitter

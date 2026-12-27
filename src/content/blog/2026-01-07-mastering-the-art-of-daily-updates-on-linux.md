@@ -13,6 +13,8 @@ tags:
   - Fedora CoreOS
   - Homebrew
   - MacPorts
+  - Podman
+  - Shell Script
 ---
 
 There are two types of people: those who never update their software and those who do it every day.

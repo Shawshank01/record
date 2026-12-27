@@ -12,6 +12,8 @@ tags:
   - Security
   - Podman
   - SQLite
+  - Caddy
+  - Shell Script
 ---
 
 Almost a year after deploying my [self-hosted analytics service](/blog/2025-10-31-self-hosted-lightweight-analytics-via-a-remote-endpoint/) in early 2026 on a small Fedora CoreOS VPS, it's time for an upgrade.
@@ -349,6 +351,7 @@ update_caddy() (
         sudo systemctl restart caddy
         exit 1
     fi
+    echo "Caddy updated to $latest."
 )
 
 echo "--- Checking Fedora CoreOS deployments ---"
